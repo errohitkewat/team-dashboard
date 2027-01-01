@@ -1,10 +1,10 @@
 import { createBrowserRouter } from 'react-router'
 import AuthLayout from '../components/layout/AuthLayout'
 import DashboardLayout from '../components/layout/DashboardLayout'
-import Login from '../pages/Login'
+import Login from '../features/auth/pages/Login'
 import Dashboard from '../pages/Dashboard'
 import NotFound from '../pages/NotFound'
-import SignUp from '../pages/Signup';
+import SignUp from '../features/auth/pages/Signup';
 
 export const router = createBrowserRouter([
   {
