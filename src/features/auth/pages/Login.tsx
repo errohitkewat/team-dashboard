@@ -1,18 +1,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { loginSchema, type LoginValues } from "../schemas";
 import FormField from "../components/FormField";
+import { useAuth } from "../useAuth";
 
 
 export default function Login() {
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  function onSubmit(values: LoginValues) {
-    console.log(values.email); // TODO: replace with Supabase sign-in
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  async function onSubmit(values: LoginValues) {
+    try {
+      await signIn(values.email, values.password);  
+      navigate("/", { replace: true });
+    }
+    catch (error) {
+      setError("root", {
+        message: error instanceof Error ? error.message : "Something went wrong",
+      });
+    }
   }
 
   return (
@@ -43,6 +55,10 @@ export default function Login() {
           error={errors.password?.message}
           { ...register("password") }
         />
+
+        {errors.root && (
+          <p role="alert" className="text-sm text-red-600">{errors.root.message}</p>
+        )}
 
         <button
           type="submit"
